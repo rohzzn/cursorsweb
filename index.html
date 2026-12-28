@@ -5,114 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cursors · one click cursor packs for Windows</title>
   <meta name="description" content="Change every Windows cursor in one click. 11,548 community cursor sets and 60 built-in packs, in a 184 KB app. Try the packs on this page.">
-  <meta name="theme-color" content="#EFEDE7">
+  <meta name="theme-color" content="#0A6184">
+  <link rel="canonical" href="https://cursors.rohan.run/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@1&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cursors.rohan.run/">
+  <meta property="og:title" content="Cursors">
+  <meta property="og:description" content="A new mouse pointer for Windows in one click.">
+  <meta property="og:image" content="https://cursors.rohan.run/pond.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mouse pointers swimming like koi in a pond with water lilies, under the word cursors">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Cursors",
+    "url": "https://cursors.rohan.run/",
+    "description": "Change every Windows cursor in one click. 11,548 community cursor sets and 60 built-in packs.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "downloadUrl": "https://github.com/rohzzn/cursors/releases/latest",
+    "sameAs": "https://github.com/rohzzn/cursors",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="preload" href="fonts/hill-bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/pond.css">
+  <script>
+    // How big a dot of the pond (--dot) and a dot of the letters (--d) are: whole dots of the screen, so that everything
+    // stays sharp. Set before anything is drawn, and again by js/pond.js when the window changes.
+    (window.setDots = () => {
+      const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1, page = document.documentElement.style;
+      page.setProperty('--dot', Math.round(Math.max(2, Math.min(h / 300, w / 330)) * dpr) / dpr + 'px');
+      page.setProperty('--d', (w < 480 ? Math.floor : Math.round)(Math.max(2, Math.round(h / 450)) * dpr) / dpr + 'px');
+    })();
+  </script>
+  <script src="js/sets.js" defer></script>
+  <script src="js/wear.js" defer></script>
+  <script src="js/pond.js" defer></script>
+  <script src="js/keys.js" defer></script>
 </head>
 <body>
-
-  <header class="wrap masthead">
-    <span class="mark">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 2 L4 25 L9.5 19.8 L13.5 28.5 L17.6 26.7 L13.7 18.2 L21 18.2 Z" fill="#FFFFFF" stroke="#0E0E0E" stroke-width="2" stroke-linejoin="round"/></svg>
-      <b>Cursors</b>
-    </span>
-    <span>For Windows 10 and 11</span>
-    <span>Free and open source</span>
-    <a href="https://github.com/rohzzn/cursors/releases/latest">Download</a>
-  </header>
-
-  <section class="wrap hero">
-    <h1>Seventeen dropdowns.<br><em>Or one click.</em></h1>
-    <div class="hero-row">
-      <div class="count">
-        <b>11,548</b>
-        <span>cursor sets, one click each. Plus 60 built in.</span>
-      </div>
-      <div class="pitch">
-        <p>Windows makes you set every pointer by hand. Cursors swaps all of them at once.</p>
-        <div class="cta">
-          <a class="button solid" href="https://github.com/rohzzn/cursors/releases/latest">Download for Windows</a>
-          <a class="button line" href="#try">Try one on</a>
-        </div>
+  <main class="pond">
+    <canvas aria-hidden="true"></canvas>
+    <div class="words">
+      <h1>
+        <span>Cursors</span>
+        <svg class="name" viewBox="0 0 3273 600" aria-hidden="true">
+          <path transform="translate(0)" d="M31 308Q31 231 64 172Q97 112 154 78Q212 44 287 44Q398 44 467 101Q536 158 543 256H388Q380 218 356 200Q333 182 293 182Q261 182 236 198Q212 213 199 241Q186 269 186 308Q186 348 198 376Q211 405 234 420Q258 435 291 435Q332 435 356 416Q381 398 388 361H543Q538 424 504 472Q471 519 416 546Q361 573 291 573Q212 573 154 540Q95 507 63 448Q31 388 31 308Z"/>
+          <path transform="translate(524)" d="M390 60H544V560H399L389 504Q366 535 324 554Q281 573 236 573Q151 573 102 520Q52 466 52 374V60H206V318Q206 379 228 408Q250 436 297 436Q347 436 368 408Q390 381 390 320Z"/>
+          <path transform="translate(1081)" d="M402 60V205H353Q287 205 250 237Q212 269 212 343V560H58V61H203L215 168H201Q211 118 246 86Q282 53 343 53Q357 53 372 54Q386 56 402 60Z"/>
+          <path transform="translate(1458)" d="M22 402H168Q170 428 189 443Q208 458 243 458Q279 458 296 446Q313 434 313 415Q313 404 304 393Q296 382 268 376L176 356Q107 341 73 308Q39 274 39 208Q39 156 66 120Q94 83 141 64Q188 44 248 44Q306 44 350 65Q395 86 420 124Q445 162 445 213H299Q299 187 284 172Q269 156 241 156Q215 156 200 168Q184 181 184 201Q184 233 238 245L331 265Q393 278 426 310Q458 341 458 401Q458 454 430 493Q402 532 352 552Q302 573 237 573Q138 573 80 526Q22 478 22 402Z"/>
+          <path transform="translate(1893)" d="M31 309Q31 230 66 170Q102 111 164 78Q227 45 307 45Q387 45 449 78Q511 111 546 170Q582 230 582 309Q582 388 546 447Q511 506 449 539Q387 572 307 572Q227 572 164 539Q102 506 66 447Q31 388 31 309ZM186 308Q186 346 202 374Q217 403 244 418Q271 434 307 434Q343 434 370 418Q397 403 412 374Q427 346 427 308Q427 270 412 242Q397 214 370 198Q343 183 307 183Q271 183 244 198Q217 214 202 242Q186 270 186 308Z"/>
+          <path transform="translate(2461)" d="M402 60V205H353Q287 205 250 237Q212 269 212 343V560H58V61H203L215 168H201Q211 118 246 86Q282 53 343 53Q357 53 372 54Q386 56 402 60Z"/>
+          <path transform="translate(2838)" d="M22 402H168Q170 428 189 443Q208 458 243 458Q279 458 296 446Q313 434 313 415Q313 404 304 393Q296 382 268 376L176 356Q107 341 73 308Q39 274 39 208Q39 156 66 120Q94 83 141 64Q188 44 248 44Q306 44 350 65Q395 86 420 124Q445 162 445 213H299Q299 187 284 172Q269 156 241 156Q215 156 200 168Q184 181 184 201Q184 233 238 245L331 265Q393 278 426 310Q458 341 458 401Q458 454 430 493Q402 532 352 552Q302 573 237 573Q138 573 80 526Q22 478 22 402Z"/>
+        </svg>
+      </h1>
+      <p aria-live="polite">a new mouse pointer for<br> windows in one click.</p>
+      <div class="keys">
+        <a class="key get" href="https://github.com/rohzzn/cursors/releases/download/v1.2.0/Cursors-1.2.0-windows.zip">download</a>
+        <a class="key stars" href="https://github.com/rohzzn/cursors" aria-label="74 stars on GitHub"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M4 0h2v3h4v2H9v1H8v2h1v2H7V9H6V8H4v1H3v1H1V8h1V6H1V5H0V3h4z"/></svg><b>74</b></a>
       </div>
     </div>
-  </section>
-
-  <main>
-    <section id="try" class="wrap section">
-      <div class="head">
-        <span class="idx">01</span>
-        <h2>Try them on.</h2>
-        <p>Click one. Your cursor changes on this page.</p>
-      </div>
-      <p class="touch-note">Phones don't have a cursor. Open this on your computer to try them.</p>
-      <div class="packs" id="packs"></div>
-      <div class="try">
-        <div class="zone"><span class="label">Move here</span><b>The arrow</b></div>
-        <button class="zone" type="button"><span class="label">Point at this</span><b>The hand</b></button>
-        <label class="zone"><span class="label">Type in here</span><input type="text" placeholder="The text beam" aria-label="A field to try the text cursor in"></label>
-      </div>
-    </section>
-
-    <section class="wrap section">
-      <div class="head">
-        <span class="idx">02</span>
-        <h2>Small, then gone.</h2>
-        <p>It sets your cursors and quits.</p>
-      </div>
-      <dl class="specs">
-        <div><dt>184 KB</dt><dd>One small exe</dd></div>
-        <div><dt>No admin</dt><dd>Unzip and run</dd></div>
-        <div><dt>Nothing running</dt><dd>No background process</dd></div>
-        <div><dt>No telemetry</dt><dd>No account either</dd></div>
-        <div><dt>Drop anything</dt><dd>.zip, .inf, .cur, .ani or a link</dd></div>
-        <div><dt class="flag">--restore</dt><dd>Puts Windows back</dd></div>
-      </dl>
-    </section>
-
-    <section class="wrap section download">
-      <div class="row">
-        <h2>Go on, click one.</h2>
-        <div class="get">
-          <a class="button solid" href="https://github.com/rohzzn/cursors/releases/latest">Download for Windows</a>
-          <p>Windows 10 and 11 · free · MIT</p>
-          <p class="note">Not code-signed yet. If SmartScreen warns, choose More info, then Run anyway.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap section credits">
-      <div class="head">
-        <span class="idx">03</span>
-        <h2>Credits.</h2>
-        <p>Each pack belongs to its author. Bundled packs ship under their own licenses (<a href="https://github.com/rohzzn/cursors/blob/main/packs/NOTICE.md">NOTICE</a>); community sets were released to the public domain.</p>
-      </div>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>No.</th><th>Pack</th><th>Style</th><th>Author</th><th>License</th><th>From</th></tr></thead>
-          <tbody id="credits"></tbody>
-        </table>
-      </div>
-    </section>
   </main>
-
-  <footer class="wrap foot">
-    <div class="row">
-      <span><a href="https://github.com/rohzzn/cursors">Source on GitHub</a></span>
-      <span>Made by <a href="https://www.rohan.run/projects/cursors">Rohan</a></span>
-      <span>Not affiliated with Microsoft.</span>
-    </div>
-  </footer>
-
-  <div class="wearing-pill" role="status">
-    <span>Wearing <b data-wearing></b></span>
-    <button type="button" data-takeoff>Take it off</button>
-  </div>
-
-  <script src="js/packs.js"></script>
-  <script src="js/cursor.js"></script>
 </body>
 </html>

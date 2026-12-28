@@ -1,0 +1,55 @@
+/* One screen: a koi pond, the name, one line and two keys. Everything is measured in dots. --dot is a dot of the pond
+   and --d a dot of the letters; the script in the head of index.html sets both to whole dots of the screen. --arrow and
+   --hand are the pointers of the pack you caught (js/wear.js). */
+@font-face { font-family: 'Hill Bold'; src: url(../fonts/hill-bold.woff) format('woff'); font-display: block; }
+
+:root { --dot: 3px; --d: 2px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0A6184; }
+
+.pond {
+  position: relative; height: 100vh; height: 100svh; min-height: 300px; overflow: hidden;
+  color: #FFFFFF; font: 400 calc(16 * var(--d)) / calc(18 * var(--d)) 'Hill Bold', ui-monospace, Consolas, monospace;
+  -webkit-font-smoothing: none; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+  cursor: var(--arrow, default);
+}
+.pond.over, .pond a { cursor: var(--hand, pointer); }
+canvas { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; }
+
+/* ── the words, in the middle and out of the way of the mouse ── */
+.words { position: absolute; left: 0; right: 0; top: 20%; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+h1 { margin: 0; font-size: inherit; line-height: 0; }
+h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* js/pond.js paints these shapes into the water dot by dot and hides them; without it they are the name */
+.name { display: block; width: min(81.6vw, 96.8vh); width: min(81.6vw, 96.8svh); aspect-ratio: 3273 / 600; overflow: visible; fill: #FFFCEE; filter: drop-shadow(0 calc(3 * var(--dot)) 0 #8CAECF); }
+.painted .name { visibility: hidden; }
+p { margin: 5.5vh 0 0; margin: 5.5svh 0 0; text-shadow: 0 var(--d) 0 #063C5E, 0 calc(2 * var(--d)) 0 #063C5E; }
+
+/* ── the two keys, with corners cut in steps of one dot ── */
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(4 * var(--dot)); margin-top: calc(13 * var(--d)); pointer-events: auto; }
+.key {
+  --a: var(--dot); --b: calc(2 * var(--dot)); --y: calc(100% - var(--a)); --z: calc(100% - var(--b));
+  display: inline-flex; align-items: center; gap: calc(5 * var(--d)); height: calc(30 * var(--d)); padding: 0 calc(13 * var(--d)) var(--d);
+  text-decoration: none; box-shadow: inset 0 calc(-2 * var(--dot)) 0 rgba(4, 32, 57, 0.22);
+  clip-path: polygon(0 var(--b), var(--a) var(--b), var(--a) var(--a), var(--b) var(--a), var(--b) 0, var(--z) 0, var(--z) var(--a), var(--y) var(--a), var(--y) var(--b), 100% var(--b), 100% var(--z), var(--y) var(--z), var(--y) var(--y), var(--z) var(--y), var(--z) 100%, var(--b) 100%, var(--b) var(--y), var(--a) var(--y), var(--a) var(--z), 0 var(--z));
+}
+.key:hover { transform: translateY(calc(-1 * var(--dot))); }
+.key:active { transform: translateY(var(--dot)); box-shadow: none; }
+.key:focus-visible { outline: var(--dot) solid currentColor; outline-offset: calc(-3 * var(--dot)); }
+.get { background: #FFF6E0; color: #0C2F56; }
+.stars { padding-left: calc(10 * var(--d)); background: #FF6F9C; color: #40082A; }
+.stars svg { width: calc(10 * var(--dot)); height: calc(10 * var(--dot)); fill: #FFF3B8; shape-rendering: crispEdges; }
+.stars b { font-weight: inherit; }
+
+/* ── other windows ── */
+@media (max-aspect-ratio: 1/1) { .words { top: 24%; } }
+@media (max-height: 520px) {
+  .words { top: 9%; }
+  p { margin-top: 3svh; }
+  .keys { margin-top: calc(8 * var(--d)); }
+}
+@media (max-width: 349px) {
+  p { max-width: 94vw; text-wrap: balance; }
+  p br { display: none; }
+}

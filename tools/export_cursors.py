@@ -1,10 +1,11 @@
-"""Export Windows cursor packs (.cur / .ani) as web cursors: PNG frames, hotspots and frame timings.
+"""Put Windows cursor packs (.cur / .ani) into the pond: one picture with every frame, and where each one is in it.
 
-    python cursor_export.py <bundled packs dir> <output site dir>
+    python tools/export_cursors.py <bundled packs dir> <site dir>
 
-For each pack it writes <site>/cursors/<id>/<role>-<n>.png at 32 px for the arrow, link and text roles, plus a
-larger preview of the arrow for the cards, and <site>/js/packs.js describing them. Community sets are fetched
-from rw-designer.com set pages, the same way the Cursors app finds them.
+It writes <site>/cursors.webp, the 32 px frames of every pack's arrow and hand, 32 in a row, and <site>/js/sets.js,
+which says for each pack which frames are its own, how long each one stays and which dot of it points. Then it prints
+the makers for the table in the README. Community sets are fetched from their rw-designer.com pages, the same way the
+Cursors app finds them.
 """
 import io
 import json
@@ -21,31 +22,33 @@ PNG = b"\x89PNG\r\n\x1a\n"
 SITE = "https://www.rw-designer.com"
 UA = {"User-Agent": "Mozilla/5.0 (cursors landing page export)"}
 
-# id, name, vibe, source: ("bundled", folder) or ("community", slug, author)
+# id, name, source: ("bundled", folder) or ("community", slug, author)
 PACKS = [
-    ("plasma", "Lightning Plasma", "Animated", ("community", "lightning-plasma", "Censor_Not")),
-    ("fire", "Internal Combustion", "Animated", ("community", "internal-combustion-animated-", "Censor_Not")),
-    ("glitch", "Glitch", "Animated", ("community", "szubidub-s-glitch-pack", "Szubidub")),
-    ("psychedelic", "Psychedelic", "Animated", ("community", "psychedeliic-animated", "Censor_Not")),
-    ("rainbow", "Rainbow Modern", "Animated", ("bundled", "bibata-rainbow-modern")),
-    ("bee", "Bee", "Animated", ("bundled", "bibata-bee")),
-    ("bear", "Kawaii Little Bear", "Kawaii", ("community", "kawaiilitbearmimidestino", "NaLexnu")),
-    ("bunny", "Sparkly Bunny", "Kawaii", ("community", "bunnysparkle", "Lights")),
-    ("banana", "Banana", "Kawaii", ("bundled", "banana")),
-    ("mocha", "Catppuccin Mocha", "Kawaii", ("bundled", "catppuccin-mocha")),
-    ("magenta", "Neon Magenta", "Neon", ("bundled", "neon-magenta")),
-    ("bluefire", "Electric Cyan Blue Fire", "Neon", ("community", "electric-cyan-blue-fire", "TheCurGuy")),
-    ("purple", "Purple Glowing", "Neon", ("community", "purple-glowing", "Diamond")),
-    ("pixel", "Pixel", "Retro and games", ("bundled", "kenney-pixel")),
-    ("terminal", "Retrosmart Terminal", "Retro and games", ("bundled", "retrosmart-terminal")),
-    ("steampunk", "Steampunk", "Retro and games", ("community", "steampunk-cursors", "JDDellGuy")),
-    ("space", "Space Theme", "Retro and games", ("community", "space-theme", "nightklp")),
-    ("macos", "macOS", "Clean", ("bundled", "macos")),
-    ("ghost", "Ghost", "Clean", ("bundled", "bibata-ghost")),
+    ("plasma", "Lightning Plasma", ("community", "lightning-plasma", "Censor_Not")),
+    ("fire", "Internal Combustion", ("community", "internal-combustion-animated-", "Censor_Not")),
+    ("glitch", "Glitch", ("community", "szubidub-s-glitch-pack", "Szubidub")),
+    ("psychedelic", "Psychedelic", ("community", "psychedeliic-animated", "Censor_Not")),
+    ("rainbow", "Rainbow Modern", ("bundled", "bibata-rainbow-modern")),
+    ("bee", "Bee", ("bundled", "bibata-bee")),
+    ("bear", "Kawaii Little Bear", ("community", "kawaiilitbearmimidestino", "NaLexnu")),
+    ("bunny", "Sparkly Bunny", ("community", "bunnysparkle", "Lights")),
+    ("banana", "Banana", ("bundled", "banana")),
+    ("mocha", "Catppuccin Mocha", ("bundled", "catppuccin-mocha")),
+    ("magenta", "Neon Magenta", ("bundled", "neon-magenta")),
+    ("bluefire", "Electric Cyan Blue Fire", ("community", "electric-cyan-blue-fire", "TheCurGuy")),
+    ("purple", "Purple Glowing", ("community", "purple-glowing", "Diamond")),
+    ("pixel", "Pixel", ("bundled", "kenney-pixel")),
+    ("terminal", "Retrosmart Terminal", ("bundled", "retrosmart-terminal")),
+    ("steampunk", "Steampunk", ("community", "steampunk-cursors", "JDDellGuy")),
+    ("space", "Space Theme", ("community", "space-theme", "nightklp")),
+    ("macos", "macOS", ("bundled", "macos")),
+    ("ghost", "Ghost", ("bundled", "bibata-ghost")),
 ]
 
-BUNDLED_FILES = {"arrow": "Arrow", "link": "Hand", "text": "IBeam"}
-COMMUNITY_CLASSES = {"arrow": "curarrow", "link": "curlink", "text": "curtext"}
+BUNDLED_FILES = {"arrow": "Arrow", "hand": "Hand"}
+COMMUNITY_CLASSES = {"arrow": "curarrow", "hand": "curlink"}
+SIZE = 32  # a frame
+ROW = 32  # frames in a row of the picture
 
 
 def fetch(url):
@@ -148,7 +151,7 @@ def read_ani(data):
 
 def pick(images, size):
     """The image for a size, with its hotspot: the exact size if the cursor has it, else a smaller one blown up by
-    whole pixels (sharp, never soft), else the nearest larger one scaled down. The last value says it was blown up."""
+    whole pixels (sharp, never soft), else the nearest larger one scaled down."""
     exact = [e for e in images if e[0].width == size]
     whole = sorted((e for e in images if e[0].width < size and size % e[0].width == 0), key=lambda e: -e[0].width)
     larger = sorted((e for e in images if e[0].width > size), key=lambda e: e[0].width)
@@ -156,61 +159,25 @@ def pick(images, size):
     if img.width > size:
         k = size / img.width
         img = img.resize((size, round(img.height * k)), Image.LANCZOS)
-        return img, min(round(hx * k), size - 1), min(round(hy * k), img.height - 1), False
+        return img, min(round(hx * k), size - 1), min(round(hy * k), img.height - 1)
     if img.width < size:
         k = size // img.width
         big = img.resize((img.width * k, img.height * k), Image.NEAREST)
         img = Image.new("RGBA", (size, max(size, big.height)))
         img.paste(big, (0, 0))
-        return img, min(hx * k, size - 1), min(hy * k, img.height - 1), k > 1
-    return img, min(hx, size - 1), min(hy, img.height - 1), False
+        return img, min(hx * k, size - 1), min(hy * k, img.height - 1)
+    return img, min(hx, size - 1), min(hy, img.height - 1)
 
 
-def centred(frames, size):
-    """Frames moved so what they draw sits in the middle of a size x size square, all by the same amount."""
-    boxes = [f.getbbox() for f in frames if f.getbbox()]
-    if not boxes:
-        return frames
-    left, top = min(x[0] for x in boxes), min(x[1] for x in boxes)
-    right, bottom = max(x[2] for x in boxes), max(x[3] for x in boxes)
-    out = []
-    for f in frames:
-        square = Image.new("RGBA", (size, size))
-        square.paste(f.crop((left, top, right, bottom)), ((size - (right - left)) // 2, (size - (bottom - top)) // 2))
-        out.append(square)
-    return out
-
-
-def frames_of(data, name):
-    """[(images, ms)] for a .cur or .ani file's bytes."""
+def frames_of(data):
+    """A .cur or .ani file's bytes as (frames, steps): every frame at 32 px, and (frame index, milliseconds) in the
+    order they play. The hotspot is the first frame's."""
     if data[:4] == b"RIFF":
         frames, steps = read_ani(data)
-        decoded = [read_cur(f) for f in frames]
-        return decoded, steps
-    return [read_cur(data)], [(0, 0)]
-
-
-def export_role(data, name, outdir, role, sizes):
-    decoded, steps = frames_of(data, name)
-    files, hot, blocky = {}, None, set()
-    for size, prefix in sizes:
-        imgs = []
-        for images in decoded:
-            img, hx, hy, scaled_up = pick(images, size)
-            if hot is None and prefix == role:
-                hot = (hx, hy)
-            if scaled_up:
-                blocky.add(prefix)
-            imgs.append(img)
-        if prefix == "preview":
-            imgs = centred(imgs, size)  # the hotspot doesn't matter on a card, being in the middle does
-        names = []
-        for i, img in enumerate(imgs):
-            fname = f"{prefix}-{i}.png"
-            img.save(outdir / fname, optimize=True)
-            names.append(fname)
-        files[prefix] = names
-    return files, steps, hot, blocky
+        picked = [pick(read_cur(f), SIZE) for f in frames]
+    else:
+        picked, steps = [pick(read_cur(data), SIZE)], [(0, 0)]
+    return [p[0] for p in picked], steps, picked[0][1:]
 
 
 def community_files(slug):
@@ -223,47 +190,52 @@ def community_files(slug):
     return found
 
 
+def write(site_dir, packs):
+    """The picture and what's where in it. packs: [(id, name, {role: (frames, steps, (hx, hy))})]"""
+    every, lines = [], []
+    for pid, name, roles in packs:
+        entry = {"id": pid, "name": name}
+        for role in BUNDLED_FILES:
+            frames, steps, (hx, hy) = roles[role]
+            r = entry[role] = {"at": len(every), "n": len(frames), "hx": hx, "hy": hy}
+            if len(steps) > 1:
+                even = [i for i, _ in steps] == list(range(len(frames))) and len({ms for _, ms in steps}) == 1
+                r.update({"ms": steps[0][1]} if even else {"steps": steps})
+            every += frames
+        lines.append("  " + json.dumps(entry, ensure_ascii=False) + ",\n")
+    sheet = Image.new("RGBA", (ROW * SIZE, -(-len(every) // ROW) * SIZE))
+    for i, frame in enumerate(every):
+        sheet.paste(frame.crop((0, 0, SIZE, SIZE)), (i % ROW * SIZE, i // ROW * SIZE))
+    sheet.save(site_dir / "cursors.webp", lossless=True, quality=100, method=6)
+    js = "// Written by tools/export_cursors.py, not by hand. For each pack, its arrow and its hand: the first frame in\n" \
+         "// cursors.webp and how many follow, the dot that points, and how long a frame stays (or, where the frames\n" \
+         "// don't simply play in order, every step as [frame, milliseconds]).\n" \
+         "window.CURSOR_SETS = [\n" + "".join(lines) + "];\n"
+    (site_dir / "js" / "sets.js").write_text(js, "utf-8", newline="\n")
+    print(f"{len(every)} frames, {(site_dir / 'cursors.webp').stat().st_size // 1024} KB")
+
+
 def main(bundled_dir, site_dir):
     bundled_dir, site_dir = Path(bundled_dir), Path(site_dir)
-    out_root = site_dir / "cursors"
-    manifest = []
-    for pid, name, vibe, src in PACKS:
-        outdir = out_root / pid
-        outdir.mkdir(parents=True, exist_ok=True)
-        entry = {"id": pid, "name": name, "vibe": vibe, "roles": {}}
+    packs, makers = [], []
+    for pid, name, src in PACKS:
+        blobs = {}
         if src[0] == "bundled":
             folder = bundled_dir / src[1]
             ini = dict(l.split("=", 1) for l in (folder / "pack.ini").read_text("utf-8").splitlines() if "=" in l)
-            entry.update(author=ini.get("author", ""), license=ini.get("license", ""), source=ini.get("url", ""), via="Bundled with Cursors")
-            blobs = {}
+            makers.append((name, ini.get("author", ""), ini.get("license", ""), ini.get("url", "")))
             for role, stem in BUNDLED_FILES.items():
-                for ext in (".ani", ".cur"):
-                    f = folder / (stem + ext)
-                    if f.exists():
-                        blobs[role] = f.read_bytes()
-                        break
+                blobs[role] = next(f for f in (folder / f"{stem}.ani", folder / f"{stem}.cur") if f.exists()).read_bytes()
         else:
             _, slug, author = src
-            entry.update(author=author, license="Public domain", source=f"{SITE}/cursor-set/{slug}", via="Community set on rw-designer.com")
-            blobs = {}
+            makers.append((name, author, "Public domain", f"{SITE}/cursor-set/{slug}"))
             for role, url in community_files(slug).items():
                 blobs[role] = fetch(url)
                 time.sleep(0.4)
-        for role, data in blobs.items():
-            sizes = [(32, role)] + ([(96, "preview")] if role == "arrow" else [])
-            files, steps, hot, blocky = export_role(data, name, outdir, role, sizes)
-            entry["roles"][role] = {"frames": files[role], "steps": steps, "hx": hot[0], "hy": hot[1]}
-            if role == "arrow":
-                # pixelated: the preview was blown up from a smaller cursor, so the page keeps its pixels hard
-                entry["preview"] = {"frames": files["preview"], "steps": steps, "pixelated": "preview" in blocky}
-        entry["animated"] = any(len(r["steps"]) > 1 for r in entry["roles"].values())
-        manifest.append(entry)
-        print(f"{pid:12} {name:26} roles={','.join(entry['roles'])} animated={entry['animated']} frames={len(entry['roles']['arrow']['frames'])}")
-    js = "// Written by the cursor export from the Cursors packs. Each pack: its credit and, per role, PNG frames,\n" \
-         "// the steps that play them (frame index, milliseconds) and the hotspot.\n" \
-         "window.CURSOR_PACKS = " + json.dumps(manifest, indent=1, ensure_ascii=False) + ";\n"
-    (site_dir / "js").mkdir(parents=True, exist_ok=True)
-    (site_dir / "js" / "packs.js").write_text(js, "utf-8")
+        packs.append((pid, name, {role: frames_of(data) for role, data in blobs.items()}))
+    write(site_dir, packs)
+    for name, author, license, url in makers:
+        print(f"| [{name}]({url}) | {author} | {license} |")
 
 
 if __name__ == "__main__":
