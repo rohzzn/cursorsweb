@@ -1,5 +1,7 @@
 # Cursors website
 
+<a href="https://buymeacoffee.com/rohzzn"><img src="https://raw.githubusercontent.com/rohzzn/.github/main/coffee.gif" width="262" alt="Buy me a coffee"></a>
+
 The landing page for [Cursors](https://github.com/rohzzn/cursors), one-click cursor packs for Windows. It is one screen:
 a koi pond in which nineteen real packs swim. Click one and it is your pointer on the page, animated ones included. Click
 the water and it goes back in. Click the water with nothing caught and they come to look.
